@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  # ── 개발 서버 (watch mode) ────────────────────────────────────────────────
+  app-dev:
+    build:
+      context: .
+      target: deps # 의존성 레이어까지만 빌드
+    container_name: mcp-jira-v2-dev
+    volumes:
+      - .:/app
+      - /app/node_modules   # Windows I/O 성능 저하 방지 (익명 볼륨)
+      - /app/dist           # 빌드 결과물 컨테이너 내부 보관
+      - jira-logs:/app/logs # 감사 로그 퍼시스턴스
+    environment:
+      - NODE_ENV=development
+    env_file:
+      - .env
+    ports:
+      - "${WEBHOOK_PORT:-3001}:3001"  # Git Webhook 수신 포트
+    command: pnpm dev
+    stdin_open: true   # MCP stdio 통신 지원
+    tty: false
+
+  # ── 프로덕션 서버 ─────────────────────────────────────────────────────────
+  app:
+    build:
+      context: .
+      target: production
+    container_name: mcp-jira-v2
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+    ports:
+      - "${WEBHOOK_PORT:-3001}:3001"
+    volumes:
+      - jira-logs:/app/logs
+    restart: unless-stopped
+    stdin_open: true
+    tty: false
+
+volumes:
+  jira-logs:
+    driver: local
