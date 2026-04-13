@@ -1,4 +1,4 @@
-import './config/env'; // 환경 변수 검증 최우선 실행
+import './config/env.js'; // 환경 변수 검증 최우선 실행
 import { JiraMcpServer } from './core/mcp.server.js';
 import { startWebhookServer } from './core/git.webhook.js';
 import { testJiraConnection } from './connectors/jira.connector.js';
