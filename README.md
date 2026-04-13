@@ -310,10 +310,15 @@ CISO 승인 후 명시적으로 활성화하는 구조입니다.
 ## 📈 제품 로드맵
 
 ### ✅ v2.0.0 (현재) — Core Automation MVP
-- MCP Tool 7종 (Core 4 + Workflow 3)
-- Git Webhook 연동 (자동 Done 처리)
-- 감사 로그 + 권한 가드
-- Docker 기반 배포
+- MCP Tool 7종 (Core 4 + Workflow 3) 구현 완료
+- Git Webhook 연동 (자동 Done 처리, HMAC-SHA256 검증) 기능 완료
+- 불변성 감사 로그 (JSONL) + 권한 가드(Permission Guard) 완료
+- 다단계 빌드(Multi-stage) Docker 지원 및 배포 아키텍처 채택
+- 시스템 코드 구조 완전 모듈화 (`/connectors`, `/tools`, `/core`, `/security`)
+
+### 🏃 현재 진행 상황 (2026.04.13 기준)
+- **수행 완료:** PAT / Basic Auth 인증 듀얼 지원 기반 `jira.connector.ts` 작성, 핵심 자동화 Tool (`complete_issue`, `start_work`, `complete_and_start_next`) 작성, `git.webhook.ts` 적용 완료 및 `handoff.md` 문서화.
+- **예정된 작업:** 구버전 레거시 파일(`better-sqlite3`, `src/db`, `src/jira`) 완전 제거, 공개키 기반 라이선스 발급/검증 시스템 연동 고도화, PR 머지 확인 및 pnpm 모듈 재정비.
 
 ### 🔜 v2.1.0 — 라이선스 & 배포 시스템
 - 공개키 인증 기반 라이선스 발급 (웹사이트 연동)
