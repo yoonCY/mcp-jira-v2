@@ -1,5 +1,5 @@
 import axios, { AxiosInstance, AxiosError } from 'axios';
-import { env } from '../config/env';
+import { env } from '../config/env.js';
 
 /**
  * Jira REST API Connector (On-Premise / Data Center)

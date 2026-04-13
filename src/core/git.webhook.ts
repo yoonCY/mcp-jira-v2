@@ -1,9 +1,9 @@
 import http from 'http';
 import crypto from 'crypto';
-import { env } from '../config/env';
-import { auditLogger } from '../security/audit.log';
-import { assertPermission } from '../security/permission.guard';
-import { jiraConnector } from '../connectors/jira.connector';
+import { env } from '../config/env.js';
+import { auditLogger } from '../security/audit.log.js';
+import { assertPermission } from '../security/permission.guard.js';
+import { jiraConnector } from '../connectors/jira.connector.js';
 
 /**
  * Git Webhook 수신기 (Git Integration — onMerge Hook)

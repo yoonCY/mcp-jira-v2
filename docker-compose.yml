@@ -1,8 +1,7 @@
-version: '3.8'
-
 services:
   # ── 개발 서버 (watch mode) ────────────────────────────────────────────────
   app-dev:
+    profiles: ["dev"]
     build:
       context: .
       target: deps # 의존성 레이어까지만 빌드
@@ -24,6 +23,8 @@ services:
 
   # ── 프로덕션 서버 ─────────────────────────────────────────────────────────
   app:
+    profiles: ["prod"]
+
     build:
       context: .
       target: production

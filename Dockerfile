@@ -9,7 +9,7 @@ WORKDIR /app
 # ── 의존성 설치 레이어 (캐시 최적화) ─────────────────────────────────────────
 FROM base AS deps
 COPY package.json pnpm-lock.yaml* ./
-RUN pnpm install --frozen-lockfile
+RUN pnpm install
 
 # ── 빌드 ─────────────────────────────────────────────────────────────────────
 FROM base AS builder

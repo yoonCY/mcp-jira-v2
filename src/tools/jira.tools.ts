@@ -1,7 +1,7 @@
-import { jiraConnector } from '../connectors/jira.connector';
-import { auditLogger } from '../security/audit.log';
-import { assertPermission } from '../security/permission.guard';
-import { env } from '../config/env';
+import { jiraConnector } from '../connectors/jira.connector.js';
+import { auditLogger } from '../security/audit.log.js';
+import { assertPermission } from '../security/permission.guard.js';
+import { env } from '../config/env.js';
 
 const ACTOR = 'mcp-client';
 

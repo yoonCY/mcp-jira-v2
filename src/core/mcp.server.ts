@@ -8,11 +8,11 @@ import {
 } from '@modelcontextprotocol/sdk/types.js';
 
 // Tools
-import { handleSearchIssues, handleCreateIssue, handleTransitionIssue, handleAddComment } from '../tools/jira.tools';
-import { handleCompleteIssue, handleStartWork, handleCompleteAndStartNext } from '../tools/workflow.tools';
+import { handleSearchIssues, handleCreateIssue, handleTransitionIssue, handleAddComment } from '../tools/jira.tools.js';
+import { handleCompleteIssue, handleStartWork, handleCompleteAndStartNext } from '../tools/workflow.tools.js';
 
 // Security
-import { auditLogger } from '../security/audit.log';
+import { auditLogger } from '../security/audit.log.js';
 
 /**
  * MCP 서버 — 라우터 역할
