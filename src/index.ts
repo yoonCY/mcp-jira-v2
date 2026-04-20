@@ -20,17 +20,21 @@ async function main() {
   process.stderr.write('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n');
 
   // ── Jira 연결 테스트 ──────────────────────────────────────────────────────
+  // ⚠️  연결 실패 시에도 MCP 서버를 시작해야 함.
+  //     process.exit(1)을 하면 MCP 클라이언트가 initialize 응답을 받지 못하고
+  //     "invalid character" JSON 파싱 오류가 발생함.
   const conn = await testJiraConnection();
   if (!conn.success) {
-    process.stderr.write(`❌ Jira 연결 실패: ${conn.error}\n`);
+    process.stderr.write(`⚠️  Jira 연결 실패: ${conn.error}\n`);
     process.stderr.write('   .env 파일의 JIRA_HOST, JIRA_USERNAME, JIRA_API_TOKEN을 확인하세요.\n');
-    process.exit(1);
+    process.stderr.write('   MCP 서버는 시작하지만 모든 Jira 도구 호출이 실패합니다.\n');
+  } else {
+    process.stderr.write(`✅ Jira 연결 성공 (사용자: ${conn.user})\n`);
+    process.stderr.write(`   Host: ${env.JIRA_HOST}\n`);
+    process.stderr.write(`   Auth: ${env.JIRA_AUTH_TYPE === 'pat' ? 'PAT (Bearer)' : 'Basic Auth'}\n`);
+    process.stderr.write(`   쓰기 허용: ${env.ALLOW_WRITE_OPERATIONS ? '✅ 활성화' : '🔒 비활성화'}\n`);
+    process.stderr.write(`   Git Webhook: ${env.ALLOW_GIT_WEBHOOK ? '✅ 활성화' : '🔒 비활성화'}\n`);
   }
-  process.stderr.write(`✅ Jira 연결 성공 (사용자: ${conn.user})\n`);
-  process.stderr.write(`   Host: ${env.JIRA_HOST}\n`);
-  process.stderr.write(`   Auth: ${env.JIRA_AUTH_TYPE === 'pat' ? 'PAT (Bearer)' : 'Basic Auth'}\n`);
-  process.stderr.write(`   쓰기 허용: ${env.ALLOW_WRITE_OPERATIONS ? '✅ 활성화' : '🔒 비활성화'}\n`);
-  process.stderr.write(`   Git Webhook: ${env.ALLOW_GIT_WEBHOOK ? '✅ 활성화' : '🔒 비활성화'}\n`);
   process.stderr.write('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n');
 
   // ── Git Webhook 서버 (선택적) ─────────────────────────────────────────────

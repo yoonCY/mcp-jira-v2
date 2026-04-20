@@ -23,8 +23,6 @@ services:
 
   # ── 프로덕션 서버 ─────────────────────────────────────────────────────────
   app:
-    profiles: ["prod"]
-
     build:
       context: .
       target: production
@@ -33,6 +31,13 @@ services:
       - .env
     environment:
       - NODE_ENV=production
+      # 호스트의 프록시 우회 설정을 컨테이너에도 적용
+      - no_proxy=${no_proxy:-}
+      - NO_PROXY=${NO_PROXY:-}
+      - http_proxy=${http_proxy:-}
+      - https_proxy=${https_proxy:-}
+      - HTTP_PROXY=${HTTP_PROXY:-}
+      - HTTPS_PROXY=${HTTPS_PROXY:-}
     ports:
       - "${WEBHOOK_PORT:-3001}:3001"
     volumes:

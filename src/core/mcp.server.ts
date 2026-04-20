@@ -8,7 +8,7 @@ import {
 } from '@modelcontextprotocol/sdk/types.js';
 
 // Tools
-import { handleSearchIssues, handleCreateIssue, handleTransitionIssue, handleAddComment } from '../tools/jira.tools.js';
+import { handleSearchIssues, handleCreateIssue, handleTransitionIssue, handleAddComment, handleUpdateComment, handleLinkIssues } from '../tools/jira.tools.js';
 import { handleCompleteIssue, handleStartWork, handleCompleteAndStartNext } from '../tools/workflow.tools.js';
 
 // Security
@@ -70,6 +70,7 @@ export class JiraMcpServer {
               issueType: { type: 'string', description: '이슈 유형 (예: Bug, Task, Story)' },
               summary: { type: 'string', description: '이슈 제목' },
               description: { type: 'string', description: '이슈 설명 (선택사항)' },
+              parentKey: { type: 'string', description: '상위 이슈 키 (Sub-task 생성 시 필수)' },
               customFields: { type: 'object', description: '추가 커스텀 필드 (선택사항)', additionalProperties: true },
             },
             required: ['projectKey', 'issueType', 'summary'],
@@ -97,6 +98,32 @@ export class JiraMcpServer {
               comment: { type: 'string', description: '댓글 내용' },
             },
             required: ['issueKey', 'comment'],
+          },
+        },
+        {
+          name: 'update_comment',
+          description: 'Jira 이슈의 기존 댓글 내용을 수정합니다. (⚠️ 쓰기 권한 필요)',
+          inputSchema: {
+            type: 'object',
+            properties: {
+              issueKey: { type: 'string', description: '이슈 키 (예: PROJ-123)' },
+              commentId: { type: 'string', description: '수정할 댓글 ID (add_comment 응답의 Comment ID)' },
+              comment: { type: 'string', description: '수정할 새 댓글 내용' },
+            },
+            required: ['issueKey', 'commentId', 'comment'],
+          },
+        },
+        {
+          name: 'link_issues',
+          description: '두 개의 이슈를 연결합니다. (예: Relates, Blocks, Cloners)',
+          inputSchema: {
+            type: 'object',
+            properties: {
+              type: { type: 'string', description: '연결 유형 (입력 안할 시 env.JIRA_DEFAULT_LINK_TYPE 기본값 사용)' },
+              inwardIssue: { type: 'string', description: '원인이 되거나 하위 연결되는 이슈 키 (Inward)' },
+              outwardIssue: { type: 'string', description: '결과가 되거나 상위 연결되는 이슈 키 (Outward)' },
+            },
+            required: ['inwardIssue', 'outwardIssue'],
           },
         },
 
@@ -156,6 +183,8 @@ export class JiraMcpServer {
         case 'create_issue':           return handleCreateIssue(args as any);
         case 'transition_issue':       return handleTransitionIssue(args as any);
         case 'add_comment':            return handleAddComment(args as any);
+        case 'update_comment':         return handleUpdateComment(args as any);
+        case 'link_issues':            return handleLinkIssues(args as any);
 
         // Workflow Automation
         case 'complete_issue':         return handleCompleteIssue(args as any);
@@ -173,7 +202,7 @@ export class JiraMcpServer {
     const transport = new StdioServerTransport();
     await this.server.connect(transport);
     process.stderr.write('🚀 Jira MCP Server v2.0.0 시작 (stdio)\n');
-    process.stderr.write('   등록된 Tools: search_issues, create_issue, transition_issue, add_comment,\n');
+    process.stderr.write('   등록된 Tools: search_issues, create_issue, transition_issue, add_comment, update_comment, link_issues,\n');
     process.stderr.write('                 complete_issue, start_work, complete_and_start_next\n');
   }
 }

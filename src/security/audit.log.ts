@@ -8,11 +8,13 @@ export type AuditAction =
   | 'CREATE_ISSUE'
   | 'TRANSITION_ISSUE'
   | 'ADD_COMMENT'
+  | 'UPDATE_COMMENT'
   | 'ASSIGN_ISSUE'
   | 'GIT_WEBHOOK_RECEIVED'
   | 'COMPLETE_ISSUE'
   | 'START_WORK'
-  | 'COMPLETE_AND_START_NEXT';
+  | 'COMPLETE_AND_START_NEXT'
+  | 'LINK_ISSUES';
 
 export interface AuditEntry {
   timestamp: string;

@@ -96,6 +96,7 @@ mcp-jira-v2/
 | `create_issue` | 새 이슈 생성 | ⚠️ 쓰기 |
 | `transition_issue` | 이슈 상태 변경 | ⚠️ 쓰기 |
 | `add_comment` | 이슈에 댓글 추가 | ⚠️ 쓰기 |
+| `update_comment` | 이슈의 기존 댓글 수정 | ⚠️ 쓰기 |
 
 ### Workflow Automation Tools — 핵심 자동화 🚀
 

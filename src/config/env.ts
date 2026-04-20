@@ -19,6 +19,9 @@ const envSchema = z.object({
   // 자동화 설정 — 작업 할당 시 사용할 기본 계정
   JIRA_DEFAULT_ASSIGNEE: z.string().default(''),
 
+  // 이슈 연결 시 기본 연결 유형 (예: "Relates", "1.관련이슈" 등)
+  JIRA_DEFAULT_LINK_TYPE: z.string().default('Relates'),
+
   // 보안 — 쓰기/웹훅 활성화 토글
   ALLOW_WRITE_OPERATIONS: z
     .string()

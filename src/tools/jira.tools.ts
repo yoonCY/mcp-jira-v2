@@ -52,11 +52,12 @@ export async function handleCreateIssue(args: {
   issueType: string;
   summary: string;
   description?: string;
+  parentKey?: string;
   customFields?: Record<string, unknown>;
 }) {
   assertPermission('write');
 
-  const { projectKey, issueType, summary, description, customFields = {} } = args;
+  const { projectKey, issueType, summary, description, parentKey, customFields = {} } = args;
 
   if (!summary?.trim()) {
     return { content: [{ type: 'text', text: 'Summary(제목)는 비워둘 수 없습니다.' }], isError: true };
@@ -69,6 +70,7 @@ export async function handleCreateIssue(args: {
         issuetype: { name: issueType },
         summary,
         ...(description ? { description } : {}),
+        ...(parentKey ? { parent: { key: parentKey } } : {}),
         ...customFields,
       },
     };
@@ -150,6 +152,57 @@ export async function handleAddComment(args: { issueKey: string; comment: string
   } catch (e: any) {
     auditLogger.failure('ADD_COMMENT', ACTOR, e.message, issueKey);
     return { content: [{ type: 'text', text: `댓글 오류: ${e.message}` }], isError: true };
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// update_comment
+// ─────────────────────────────────────────────────────────────────────────────
+export async function handleUpdateComment(args: { issueKey: string; commentId: string; comment: string }) {
+  assertPermission('write');
+  const { issueKey, commentId, comment } = args;
+
+  if (!commentId?.trim()) {
+    return { content: [{ type: 'text', text: 'commentId는 비워둘 수 없습니다.' }], isError: true };
+  }
+
+  try {
+    await jiraConnector.put(`/issue/${issueKey}/comment/${commentId}`, { body: comment });
+    auditLogger.success('UPDATE_COMMENT', ACTOR, issueKey, { commentId });
+
+    return {
+      content: [{ type: 'text', text: `✅ ${issueKey} 댓글(ID: ${commentId}) 수정 완료` }],
+    };
+  } catch (e: any) {
+    auditLogger.failure('UPDATE_COMMENT', ACTOR, e.message, issueKey);
+    return { content: [{ type: 'text', text: `댓글 수정 오류: ${e.message}` }], isError: true };
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// link_issues
+// ─────────────────────────────────────────────────────────────────────────────
+export async function handleLinkIssues(args: { type?: string; inwardIssue: string; outwardIssue: string }) {
+  assertPermission('write');
+  const { type, inwardIssue, outwardIssue } = args;
+  const linkType = type || env.JIRA_DEFAULT_LINK_TYPE;
+
+  try {
+    const payload = {
+      type: { name: linkType },
+      inwardIssue: { key: inwardIssue },
+      outwardIssue: { key: outwardIssue },
+    };
+
+    await jiraConnector.post('/issueLink', payload);
+    auditLogger.success('LINK_ISSUES', ACTOR, `${inwardIssue} -> ${outwardIssue}`, { linkType });
+
+    return {
+      content: [{ type: 'text', text: `✅ 이슈 연결 완료: ${inwardIssue} [${linkType}] ${outwardIssue}` }],
+    };
+  } catch (e: any) {
+    auditLogger.failure('LINK_ISSUES', ACTOR, e.message, `${inwardIssue} -> ${outwardIssue}`);
+    return { content: [{ type: 'text', text: `연결 오류: ${e.message}` }], isError: true };
   }
 }
 
